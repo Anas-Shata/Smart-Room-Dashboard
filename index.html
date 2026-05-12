@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Room Dashboard</title>
+
+<!-- QR Library -->
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+<style>
+
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0f172a;
+  color:white;
+}
+
+.container{
+  max-width:900px;
+  margin:auto;
+  padding:20px;
+}
+
+h1{
+  text-align:center;
+  color:#38bdf8;
+}
+
+.card{
+  background:#1e293b;
+  padding:20px;
+  border-radius:20px;
+  margin-top:20px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:15px;
+}
+
+.device{
+  background:#334155;
+  padding:15px;
+  border-radius:15px;
+  text-align:center;
+}
+
+input{
+  width:100%;
+  padding:8px;
+  border:none;
+  border-radius:8px;
+  margin-bottom:10px;
+}
+
+button{
+  width:100%;
+  padding:10px;
+  border:none;
+  border-radius:10px;
+  background:#38bdf8;
+  color:white;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#0ea5e9;
+}
+
+.status{
+  font-size:18px;
+  margin:10px 0;
+}
+
+.on{color:#22c55e;}
+.off{color:#ef4444;}
+
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.mode{
+  background:#334155;
+  padding:8px 12px;
+  border-radius:10px;
+}
+
+.qrBox{
+  display:flex;
+  justify-content:center;
+  margin-top:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>SMART ROOM DASHBOARD</h1>
+
+<!-- STATUS -->
+<div class="card">
+
+  <div class="top">
+    <div class="mode" id="mode">AUTO</div>
+    <div id="motion" class="on">Motion: YES</div>
+  </div>
+
+  <button onclick="toggleMode()">CHANGE MODE</button>
+
+</div>
+
+<!-- DEVICES -->
+<div class="card">
+
+<div class="grid">
+
+  <div class="device">
+    <input id="name1" placeholder="Device 1 Name">
+    <div class="status" id="r1">OFF</div>
+    <button onclick="toggle(1)">TOGGLE</button>
+  </div>
+
+  <div class="device">
+    <input id="name2" placeholder="Device 2 Name">
+    <div class="status" id="r2">OFF</div>
+    <button onclick="toggle(2)">TOGGLE</button>
+  </div>
+
+  <div class="device">
+    <input id="name3" placeholder="Device 3 Name">
+    <div class="status" id="r3">OFF</div>
+    <button onclick="toggle(3)">TOGGLE</button>
+  </div>
+
+  <div class="device">
+    <input id="name4" placeholder="Device 4 Name">
+    <div class="status" id="r4">OFF</div>
+    <button onclick="toggle(4)">TOGGLE</button>
+  </div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const ESP = "http://10.95.77.241";
+
+// ===== DEVICE NAMES =====
+let names = {
+  1:"Device 1",
+  2:"Device 2",
+  3:"Device 3",
+  4:"Device 4"
+};
+
+// ===== UPDATE NAMES =====
+for(let i=1;i<=4;i++){
+  document.getElementById("name"+i).addEventListener("input",(e)=>{
+    names[i] = e.target.value;
+  });
+}
+
+
+// ===== MODE =====
+let mode = "auto";
+
+function toggleMode(){
+
+  mode = (mode === "auto") ? "manual" : "auto";
+
+  fetch(`${ESP}/mode?mode=${mode}`);
+
+  document.getElementById("mode").innerText = mode.toUpperCase();
+}
+
+// ===== RELAYS =====
+function toggle(n){
+  fetch(`${ESP}/r${n}`);
+}
+
+// ===== LIVE DATA =====
+function update(){
+
+  fetch(`${ESP}/status`)
+  .then(res=>res.json())
+  .then(data=>{
+
+    document.getElementById("r1").innerText = data.r1 ? "ON":"OFF";
+    document.getElementById("r2").innerText = data.r2 ? "ON":"OFF";
+    document.getElementById("r3").innerText = data.r3 ? "ON":"OFF";
+    document.getElementById("r4").innerText = data.r4 ? "ON":"OFF";
+
+    document.getElementById("motion").innerText =
+      "Motion: " + (data.motion ? "YES":"NO");
+
+    document.getElementById("motion").className =
+      data.motion ? "on":"off";
+
+    document.getElementById("mode").innerText = data.mode;
+
+  });
+
+}
+
+setInterval(update,1000);
+
+</script>
+
+</body>
+</html>
